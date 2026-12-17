@@ -6,10 +6,11 @@
   gap: 0.5rem 0.75rem;
   max-width: min(100%, 60rem);
   padding: 0.5rem 0.75rem;
-  border-radius: 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--outline);
   background-color: var(--surface);
-  /* tight + wide shadow: in light mode the white toolbar sits on a white page */
-  box-shadow: 0 1px 3px var(--shadow), 0 8px 24px var(--shadow-strong);
+
+  box-shadow: 0 4px 0 var(--primary-line);
 }
 
 .divider {
@@ -18,7 +19,11 @@
   background-color: var(--primary-line);
 }
 
-@media screen and (max-width: 40em) {
+@media (max-width: 53em) {
+  .toolbar {
+    width: min(100%, 32rem);
+    justify-content: space-between;
+  }
   .divider {
     display: none;
   }

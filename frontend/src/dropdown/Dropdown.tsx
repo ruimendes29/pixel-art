@@ -19,8 +19,8 @@ interface DropdownProps {
   /** Extra class for the trigger button, to keep the project's own button look */
   triggerClassName?: string;
   placement?: Placement;
-  /** Shown as a native tooltip on the trigger */
-  title?: string;
+  /** Shown as a tooltip on the trigger */
+  tip?: string;
   children: ReactNode;
 }
 
@@ -29,18 +29,21 @@ export function Dropdown({
   trigger,
   triggerClassName,
   placement = "bottom-start",
-  title,
+  tip,
   children,
 }: DropdownProps) {
   const dd = useDropdown<HTMLButtonElement>();
   return (
-    <div ref={dd.root} className="dd">
+    <div
+      ref={dd.root}
+      className="dd"
+    >
       <button
         ref={dd.trigger}
         type="button"
         className={triggerClassName}
         aria-label={label}
-        title={title}
+        data-tip={dd.open ? undefined : tip}
         aria-haspopup="menu"
         aria-expanded={dd.open}
         onClick={dd.toggle}
@@ -56,7 +59,9 @@ export function Dropdown({
           className={`dd__panel dd__panel--${placement}`}
           onKeyDown={dd.onPanelKeyDown}
         >
-          <CloseContext.Provider value={dd.close}>{children}</CloseContext.Provider>
+          <CloseContext.Provider value={dd.close}>
+            {children}
+          </CloseContext.Provider>
         </div>
       )}
     </div>
@@ -70,7 +75,12 @@ interface DropdownItemProps {
   children: ReactNode;
 }
 
-export function DropdownItem({ icon, disabled, onSelect, children }: DropdownItemProps) {
+export function DropdownItem({
+  icon,
+  disabled,
+  onSelect,
+  children,
+}: DropdownItemProps) {
   const close = useContext(CloseContext);
   return (
     <button
@@ -86,7 +96,12 @@ export function DropdownItem({ icon, disabled, onSelect, children }: DropdownIte
         onSelect();
       }}
     >
-      {icon && <FontAwesomeIcon icon={icon} fixedWidth />}
+      {icon && (
+        <FontAwesomeIcon
+          icon={icon}
+          fixedWidth
+        />
+      )}
       {children}
     </button>
   );

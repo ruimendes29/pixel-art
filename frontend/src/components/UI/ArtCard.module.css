@@ -12,7 +12,7 @@
   gap: 0.5rem;
   padding: 0.5rem;
   border: 1px solid var(--primary-line);
-  border-radius: 0.6rem;
+  border-radius: var(--radius);
   background-color: var(--surface);
   color: var(--text);
   font: inherit;
@@ -22,7 +22,8 @@
 }
 
 .card:hover {
-  border-color: var(--primary-color);
+  border-color: var(--accent);
+  box-shadow: 0 4px 0 var(--primary-line);
 }
 
 .card:focus-visible {
@@ -38,8 +39,9 @@
   width: 100%;
   aspect-ratio: 1;
   object-fit: contain;
-  border-radius: 0.35rem;
-  background: repeating-conic-gradient(var(--track) 0 25%, var(--surface) 0 50%) 0 0 / 16px 16px;
+  border-radius: var(--radius);
+  background: repeating-conic-gradient(var(--track) 0 25%, var(--surface) 0 50%)
+    0 0 / 16px 16px;
   image-rendering: pixelated;
   color: var(--primary-color);
 }
@@ -52,7 +54,8 @@
   height: 100%;
   object-fit: contain;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 1px var(--sprite-outline)) drop-shadow(0 0 1px var(--sprite-outline));
+  filter: drop-shadow(0 0 1px var(--sprite-outline))
+    drop-shadow(0 0 1px var(--sprite-outline));
 }
 
 .name {

@@ -9,29 +9,36 @@ export const SIZE = 16;
 const HEART = [
   "................",
   "................",
-  "..cccc....cccc..",
-  ".cccccc..cccccc.",
-  ".cwwccccccccccc.",
-  ".cwcccccccccccc.",
-  ".cccccccccccccc.",
-  ".cccccccccccccc.",
-  "..cccccccccccc..",
-  "...cccccccccc...",
-  "....cccccccc....",
-  ".....cccccc.....",
-  "......cccc......",
-  ".......cc.......",
+  "...iiii..iiii...",
+  "..icccciicccci..",
+  ".icwwccccccccci.",
+  ".icwcccccccccci.",
+  ".icccccccccccsi.",
+  ".iccccccccccssi.",
+  "..iccccccccssi..",
+  "...iccccccssi...",
+  "....iccccssi....",
+  ".....iccssi.....",
+  "......issi......",
+  ".......ii.......",
   "................",
   "................",
 ];
 
-const KEYS: Record<string, string> = { c: "var(--paint-coral)", w: "#ffc2b8" };
+const KEYS: Record<string, string> = {
+  c: "var(--paint-coral)",
+  w: "#fff1de",
+  i: "#45253c",
+  s: "#d43858",
+};
 
 export const initialCells = () =>
-  HEART.join("").split("").map((k) => KEYS[k] || "");
+  HEART.join("")
+    .split("")
+    .map((k) => KEYS[k] || "");
 
 const PAINTS = [
-  { name: "Ink", value: "var(--text)" },
+  { name: "Ink", value: "#253946" },
   { name: "Teal", value: "var(--primary-color)" },
   { name: "Coral", value: "var(--paint-coral)" },
   { name: "Sun", value: "var(--paint-sun)" },
@@ -40,19 +47,32 @@ const PAINTS = [
 ];
 
 // Cell index under a pointer, or -1 outside the grid
-export const cellAt = (rect: { left: number; top: number; width: number; height: number }, x: number, y: number) => {
+export const cellAt = (
+  rect: { left: number; top: number; width: number; height: number },
+  x: number,
+  y: number,
+) => {
   const col = Math.floor(((x - rect.left) / rect.width) * SIZE);
   const row = Math.floor(((y - rect.top) / rect.height) * SIZE);
-  return col < 0 || row < 0 || col >= SIZE || row >= SIZE ? -1 : row * SIZE + col;
+  return col < 0 || row < 0 || col >= SIZE || row >= SIZE
+    ? -1
+    : row * SIZE + col;
 };
 
 // Cells on the straight line from a to b (both included), so fast strokes leave no gaps
 export const cellsBetween = (a: number, b: number) => {
-  const [r0, c0, r1, c1] = [Math.floor(a / SIZE), a % SIZE, Math.floor(b / SIZE), b % SIZE];
+  const [r0, c0, r1, c1] = [
+    Math.floor(a / SIZE),
+    a % SIZE,
+    Math.floor(b / SIZE),
+    b % SIZE,
+  ];
   const steps = Math.max(Math.abs(r1 - r0), Math.abs(c1 - c0));
   return Array.from({ length: steps + 1 }, (_, k) => {
     const t = steps ? k / steps : 0;
-    return Math.round(r0 + (r1 - r0) * t) * SIZE + Math.round(c0 + (c1 - c0) * t);
+    return (
+      Math.round(r0 + (r1 - r0) * t) * SIZE + Math.round(c0 + (c1 - c0) * t)
+    );
   });
 };
 
@@ -64,7 +84,11 @@ const PracticeGrid = () => {
   const last = useRef(-1); // last painted cell while the pointer is down, -1 when up
 
   const paintAt = (e: React.PointerEvent<HTMLDivElement>) => {
-    const i = cellAt(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY);
+    const i = cellAt(
+      e.currentTarget.getBoundingClientRect(),
+      e.clientX,
+      e.clientY,
+    );
     if (i < 0) return;
     const line = last.current < 0 ? [i] : cellsBetween(last.current, i);
     last.current = i;
@@ -78,6 +102,29 @@ const PracticeGrid = () => {
 
   return (
     <div className={classes.practice}>
+      <div className={classes.bar}>
+        <strong>Practice grid</strong>
+        <span>16 × 16</span>
+        <button
+          type="button"
+          className={classes.tool}
+          data-tip="Eraser"
+          aria-label="Eraser"
+          aria-pressed={paint === ""}
+          onClick={() => setPaint("")}
+        >
+          <FontAwesomeIcon icon={faEraser} />
+        </button>
+        <button
+          type="button"
+          className={classes.tool}
+          data-tip="Start over"
+          aria-label="Start over"
+          onClick={() => setCells(initialCells())}
+        >
+          <FontAwesomeIcon icon={faRotateLeft} />
+        </button>
+      </div>
       <div
         className={classes.grid}
         role="img"
@@ -91,38 +138,29 @@ const PracticeGrid = () => {
         onPointerCancel={stop}
       >
         {cells.map((c, i) => (
-          <span key={i} style={c ? { backgroundColor: c } : undefined} />
+          <span
+            key={i}
+            style={c ? { backgroundColor: c } : undefined}
+          />
         ))}
       </div>
-      <div className={classes.palette} role="group" aria-label="Paint">
+      <div
+        className={classes.palette}
+        role="group"
+        aria-label="Paint"
+      >
         {PAINTS.map((p) => (
           <button
             key={p.name}
             type="button"
             className={classes.swatch}
             style={{ backgroundColor: p.value }}
+            data-tip={p.name}
             aria-label={p.name}
             aria-pressed={paint === p.value}
             onClick={() => setPaint(p.value)}
           />
         ))}
-        <button
-          type="button"
-          className={classes.tool}
-          aria-label="Eraser"
-          aria-pressed={paint === ""}
-          onClick={() => setPaint("")}
-        >
-          <FontAwesomeIcon icon={faEraser} />
-        </button>
-        <button
-          type="button"
-          className={classes.tool}
-          aria-label="Start over"
-          onClick={() => setCells(initialCells())}
-        >
-          <FontAwesomeIcon icon={faRotateLeft} />
-        </button>
       </div>
     </div>
   );

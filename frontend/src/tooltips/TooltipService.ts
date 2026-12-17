@@ -7,7 +7,7 @@ import { placeTooltip } from "./placement";
 import type { Placement } from "./placement";
 
 const ID = "app-tooltip";
-const HOVER_DELAY = "300ms";
+const HOVER_DELAY = "400ms";
 
 export interface TooltipOptions {
   theme: TooltipTheme;
@@ -33,9 +33,13 @@ export class TooltipService {
   }
 
   /** Shows the tooltip next to `anchor` (or moves it there if it is open on another element). */
-  show(anchor: HTMLElement, text: string, { theme, placement, delayed, hint }: TooltipOptions) {
+  show(
+    anchor: HTMLElement,
+    text: string,
+    { theme, placement, delayed, hint }: TooltipOptions,
+  ) {
     const el = this.node();
-    if (this.anchor && this.anchor !== anchor) this.unlink(this.anchor);
+    if (this.anchor) this.unlink(this.anchor);
     const wasOpen = el.classList.contains("is-open");
     this.anchor = anchor;
     el.textContent = text;
@@ -53,12 +57,21 @@ export class TooltipService {
     el.style.setProperty("--tooltip-bg", colors.background);
     el.style.setProperty("--tooltip-fg", colors.color);
     // Already open (moving from one button to the next): switch at once, no second wait.
-    el.style.setProperty("--tooltip-delay", delayed && !wasOpen ? HOVER_DELAY : "0s");
+    el.style.setProperty(
+      "--tooltip-delay",
+      delayed && !wasOpen ? HOVER_DELAY : "0s",
+    );
+    const rect = anchor.getBoundingClientRect();
     const pos = placeTooltip(
-      anchor.getBoundingClientRect(),
+      rect,
       el.getBoundingClientRect(),
       { width: window.innerWidth, height: window.innerHeight },
-      placement
+      placement,
+      12,
+    );
+    el.style.setProperty(
+      "--arrow-x",
+      rect.left + rect.width / 2 - pos.left + "px",
     );
     el.style.top = `${pos.top}px`;
     el.style.left = `${pos.left}px`;
@@ -66,7 +79,7 @@ export class TooltipService {
     el.classList.add(`tooltip--${pos.placement}`, "is-open");
     anchor.setAttribute(
       "aria-describedby",
-      [anchor.getAttribute("aria-describedby"), ID].filter(Boolean).join(" ")
+      [anchor.getAttribute("aria-describedby"), ID].filter(Boolean).join(" "),
     );
     if (!wasOpen) this.listen(true);
   }
@@ -82,7 +95,8 @@ export class TooltipService {
 
   /** The text changed: update it if the tooltip is open on that element. */
   update(anchor: HTMLElement | null, text: string, options: TooltipOptions) {
-    if (anchor && anchor === this.anchor) this.show(anchor, text, { ...options, delayed: false });
+    if (anchor && anchor === this.anchor)
+      this.show(anchor, text, { ...options, delayed: false });
   }
 
   private unlink(anchor: HTMLElement) {

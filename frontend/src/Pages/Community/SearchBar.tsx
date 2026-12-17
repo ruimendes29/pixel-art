@@ -5,7 +5,10 @@ import { field } from "../../fields/validate";
 import classes from "./SearchBar.module.css";
 
 // Searches as you type; the magnifier turns into a button that clears the search.
-const SearchBar = (props: { value: string; onChange: (value: string) => void }) => {
+const SearchBar = (props: {
+  value: string;
+  onChange: (value: string) => void;
+}) => {
   return (
     <div className={`${classes["search-bar"]}`}>
       <input
@@ -23,13 +26,17 @@ const SearchBar = (props: { value: string; onChange: (value: string) => void }) 
         <button
           className={classes.clear}
           aria-label="Clear search"
-          title="Clear search"
+          data-tip="Clear search"
           onClick={() => props.onChange("")}
         >
           <FontAwesomeIcon icon={faXmark} />
         </button>
       ) : (
-        <FontAwesomeIcon className={classes.icon} icon={faMagnifyingGlass} aria-hidden />
+        <FontAwesomeIcon
+          className={classes.icon}
+          icon={faMagnifyingGlass}
+          aria-hidden
+        />
       )}
     </div>
   );

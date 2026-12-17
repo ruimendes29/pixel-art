@@ -12,12 +12,14 @@
   border: 1px solid var(--outline);
   cursor: pointer;
   opacity: 0.85;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
 }
 
 .color-holder:hover {
   opacity: 1;
-  transform: scale(1.15);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -40,6 +42,6 @@
   align-items: center;
   justify-content: center;
   background-color: var(--surface);
-  color: var(--primary-color);
+  color: var(--accent);
   font-size: 0.6rem;
 }

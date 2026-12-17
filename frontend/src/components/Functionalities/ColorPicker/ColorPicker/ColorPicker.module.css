@@ -4,12 +4,14 @@
   flex-shrink: 0;
   border-radius: 50%;
   cursor: pointer;
-  box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--outline);
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 4px var(--outline);
   transition: transform 0.15s ease;
 }
 
 .current-color:hover {
-  transform: scale(1.12);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .color-picker {

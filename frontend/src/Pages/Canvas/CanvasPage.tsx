@@ -64,24 +64,26 @@ const CanvasPage = () => {
 
       const project = await sendHttpReq({
         url: `${COMMON_URL}/art/project-owner/${projectId}`,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          Authorization: localStorage.getItem("token") || "",
+          "Content-Type": "application/json",
+        },
       });
 
       const user = await sendHttpReq({
         url: `${COMMON_URL}/users/id?key=${localStorage.getItem("token")}`,
         headers: { "Content-Type": "application/json" },
       });
-      console.log(project.author + " " + user.id);
-      if (project.author === user.id) {
+
+      if (project && user && project.author === user.id) {
         setIsOwner(true);
-        return true;
+        return project;
       }
       return false;
+    } else {
+      setIsOwner(params.id === "null");
+      return params.id === "null";
     }
-    else{
-      setIsOwner(params.id==="null");
-      return params.id==="null";
-    } 
   }, [logged, params.id, sendHttpReq]);
 
   const handleDownloadCanvas = () => {
@@ -98,7 +100,7 @@ const CanvasPage = () => {
         startRow: 0,
         zoom: 1,
       },
-      ctx
+      ctx,
     );
     var img = canvas.toDataURL("image/png");
     var element = document.createElement("a");
@@ -119,7 +121,7 @@ const CanvasPage = () => {
     const svg = gridToSvg(
       { cols: canvasSize, rows: canvasSize, cells: paintedSquares },
       10,
-      canvasName || "Pixel art"
+      canvasName || "Pixel art",
     );
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     const element = document.createElement("a");
@@ -135,9 +137,12 @@ const CanvasPage = () => {
   const checkShared = useCallback(async () => {
     const shared = await sendHttpReq({
       url: `${COMMON_URL}/art/is-shared/${params.id}`,
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        Authorization: localStorage.getItem("token") || "",
+        "Content-Type": "application/json",
+      },
     });
-    if (shared.shared === 0) setIsShared(false);
+    if (!shared?.shared) setIsShared(false);
     else setIsShared(true);
   }, [params.id, sendHttpReq]);
 
@@ -172,7 +177,7 @@ const CanvasPage = () => {
         startRow: 0,
         zoom: 1,
       },
-      ctx
+      ctx,
     );
     var img = canvas.toDataURL("image/png");
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -195,11 +200,19 @@ const CanvasPage = () => {
   //Load canvas from DB or set empty image if not yet present
   useEffect(() => {
     const updateOrCreateCanvas = async () => {
-      const isOwner = await checkIfOwner();
-      if (isOwner && localStorage.getItem("token")) {
+      const ownedProject = await checkIfOwner();
+      if (ownedProject && localStorage.getItem("token")) {
+        if (ownedProject.hasImage === 0) {
+          handleSaveCanvas();
+          checkShared();
+          return;
+        }
         const file = await sendHttpReq({
           url: `${COMMON_URL}/art/project-image/${params.id!}`,
-          headers: { "Content-Type": "image/*" },
+          headers: {
+            Authorization: localStorage.getItem("token") || "",
+            "Content-Type": "image/*",
+          },
           responseType: "blob",
         });
         if (file) {
@@ -209,8 +222,12 @@ const CanvasPage = () => {
           var previousImage = new Image();
           const canvasInfo = await sendHttpReq({
             url: `${COMMON_URL}/art/project-canvas/${params.id!}`,
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              Authorization: localStorage.getItem("token") || "",
+              "Content-Type": "application/json",
+            },
           });
+          if (!canvasInfo) return;
           previousImage.onload = function () {
             ctx.drawImage(previousImage, 0, 0, canvas.width, canvas.height);
             const squareSize = canvas.width / canvasInfo.size;
@@ -221,14 +238,14 @@ const CanvasPage = () => {
                   (c + 0.5) * squareSize,
                   (r + 0.5) * squareSize,
                   1,
-                  1
+                  1,
                 );
                 const colors = new Uint8Array(color.data.buffer);
                 if (colors[3] > 0) {
                   const colorInImage = rgbToHex(
                     colors[0],
                     colors[1],
-                    colors[2]
+                    colors[2],
                   );
                   if (!paintedSquares.has(r)) {
                     paintedSquares.set(r, new Map());
@@ -241,13 +258,9 @@ const CanvasPage = () => {
           previousImage.src = URL.createObjectURL(file);
 
           dispatchRedux(
-            canvasActions.setCanvasSize({ canvasSize: canvasInfo.size })
+            canvasActions.setCanvasSize({ canvasSize: canvasInfo.size }),
           );
           dispatchRedux(canvasActions.setCanvasName({ name: canvasInfo.name }));
-        } else {
-          // only a project with no saved image gets an empty one: saving here when
-          // there is one would upload a blank grid before the drawing has loaded
-          handleSaveCanvas();
         }
         checkShared();
       }
@@ -273,19 +286,19 @@ const CanvasPage = () => {
               <ReferenceImage />
             </Canvas>
             <Functionalities
-                saving={httpInfo.isLoading}
-                shared={isShared}
-                onDownload={() => {
-                  handleDownloadCanvas();
-                }}
-                onDownloadSvg={handleDownloadSvg}
-                onSave={() => {
-                  handleSaveCanvas();
-                }}
-                onShare={() => {
-                  setOpenedShareModal(true);
-                }}
-              />
+              saving={httpInfo.isLoading}
+              shared={isShared}
+              onDownload={() => {
+                handleDownloadCanvas();
+              }}
+              onDownloadSvg={handleDownloadSvg}
+              onSave={() => {
+                handleSaveCanvas();
+              }}
+              onShare={() => {
+                setOpenedShareModal(true);
+              }}
+            />
           </Fragment>
         )}
         {!isOwner && httpInfo.isLoading && (

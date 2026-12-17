@@ -66,25 +66,27 @@ const isEmailUsed = async (email) => {
 // name, email and password were already checked against the shared field rules
 // (resources/fields.js) by the router
 const addUser = async (name, email, password, photo) => {
-  if (!photo.mimetype.startsWith("image/")) throw new ValidationError("The profile picture must be an image");
-  if (await isUsernameUsed(name)) throw new ValidationError("Username is already in use", "username");
-  if (await isEmailUsed(email)) throw new ValidationError("Email is already in use", "email");
+  if (!photo.mimetype.startsWith("image/"))
+    throw new ValidationError("The profile picture must be an image");
+  if (await isUsernameUsed(name))
+    throw new ValidationError("Username is already in use", "username");
+  if (await isEmailUsed(email))
+    throw new ValidationError("Email is already in use", "email");
   const hashedPassword = await bcrypt.hash(password, 10);
-  // firstly store the photo in the database to get its id
-  const addImage = `INSERT INTO Image (data,mime) VALUES (?,?)`;
-  const image = await sqlController.queryDataBase(addImage, [
-    photo.buffer,
-    photo.mimetype,
-  ]);
-  // insert the user in the DB using the photo id
-  const sqlQuery = `INSERT INTO User (username,email,password,photo) VALUES (?,?,?,?);`;
-  const ret = await sqlController.queryDataBase(sqlQuery, [
-    name,
-    email,
-    hashedPassword,
-    image.insertId,
-  ]);
-  return ret;
+  return sqlController.transaction(async (query) => {
+    // firstly store the photo in the database to get its id
+    const addImage = `INSERT INTO Image (data,mime) VALUES (?,?)`;
+    const image = await query(addImage, [photo.buffer, photo.mimetype]);
+    // insert the user in the DB using the photo id
+    const sqlQuery = `INSERT INTO User (username,email,password,photo) VALUES (?,?,?,?);`;
+    const ret = await query(sqlQuery, [
+      name,
+      email,
+      hashedPassword,
+      image.insertId,
+    ]);
+    return ret;
+  });
 };
 
 const removeUser = async (name, email, password) => {
@@ -101,18 +103,12 @@ const removeUser = async (name, email, password) => {
 };
 
 const getPhoto = async (id) => {
-  try {
-    const photoIdQuery = `SELECT photo FROM User WHERE id=?`;
-    const photoIdRow = await sqlController.queryDataBase(photoIdQuery, [id]);
-    const photoId = photoIdRow[0].photo;
-
-    const imageQuery = `SELECT data,mime FROM Image WHERE id=?`;
-    const imageRow = await sqlController.queryDataBase(imageQuery, [photoId]);
-
-    return imageRow[0];
-  } catch (err) {
-    throw new Error("Invalid Token");
-  }
+  const [photo] = await sqlController.queryDataBase(
+    "SELECT i.data,i.mime FROM User u JOIN Image i ON i.id=u.photo WHERE u.id=?",
+    [id],
+  );
+  if (!photo) throw new ValidationError("Photo not found", undefined, 404);
+  return photo;
 };
 
 const getGroups = async (token) => {
@@ -159,5 +155,5 @@ module.exports = {
   getUserName,
   getGroups,
   addGroup,
-  getName
+  getName,
 };

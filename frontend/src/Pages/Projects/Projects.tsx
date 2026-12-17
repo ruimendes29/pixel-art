@@ -75,10 +75,11 @@ const Projects = () => {
     if (localStorage.getItem("token")) {
       const fetchProjects = async () => {
         const projects = await sendHttpRequest({
-          url: `${COMMON_URL}/art/projects?key=${localStorage.getItem(
-            "token",
-          )}&group=${params.group}`,
-          headers: { "Content-Type": "application/json" },
+          url: `${COMMON_URL}/art/projects?group=${params.group}`,
+          headers: {
+            Authorization: localStorage.getItem("token") || "",
+            "Content-Type": "application/json",
+          },
           method: "GET",
         });
         console.log(projects);
@@ -111,7 +112,10 @@ const Projects = () => {
               primary
             >
               New Project
-              <FontAwesomeIcon className={`${classes.icon}`} icon={faPlus} />
+              <FontAwesomeIcon
+                className={`${classes.icon}`}
+                icon={faPlus}
+              />
             </Button>
             {localStorage.getItem("token") && (
               <Button
@@ -122,7 +126,10 @@ const Projects = () => {
                 secondary
               >
                 New Group
-                <FontAwesomeIcon className={`${classes.icon}`} icon={faPlus} />
+                <FontAwesomeIcon
+                  className={`${classes.icon}`}
+                  icon={faPlus}
+                />
               </Button>
             )}
           </div>
@@ -206,7 +213,10 @@ const Projects = () => {
               primary
             >
               {httpInfo.isLoading ? (
-                <FontAwesomeIcon className="fa-spin" icon={faCircleNotch} />
+                <FontAwesomeIcon
+                  className="fa-spin"
+                  icon={faCircleNotch}
+                />
               ) : (
                 "Create Group"
               )}

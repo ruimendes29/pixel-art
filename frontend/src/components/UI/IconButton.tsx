@@ -4,7 +4,7 @@ import React from "react";
 import classes from "./IconButton.module.css";
 
 const IconButton = (props: {
-  style?:any
+  style?: any;
   className?: any;
   label?: string;
   onClick: any;
@@ -14,10 +14,13 @@ const IconButton = (props: {
     <button
       className={`${classes["icon-button"]}`}
       aria-label={props.label}
-      title={props.label}
+      data-tip={props.label}
       onClick={props.onClick}
     >
-      <FontAwesomeIcon className={`${props.className} ${classes.icon}`} icon={props.icon} />
+      <FontAwesomeIcon
+        className={`${props.className} ${classes.icon}`}
+        icon={props.icon}
+      />
     </button>
   );
 };

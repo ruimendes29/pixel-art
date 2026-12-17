@@ -1,25 +1,58 @@
-/* Tooltip: colours come from the theme (--tooltip-bg / --tooltip-fg, see themes.ts).
-   Showing and hiding are transitions; --tooltip-delay is the hover delay. */
-.tooltip {
+.tooltip,
+[data-tip]::before,
+[data-clip]::before {
   position: fixed;
+  z-index: 1001;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(60vw, 400px);
+  padding: 9px 13px;
+  border: 1px solid var(--outline);
+  border-radius: var(--radius);
+  background: var(--tooltip-bg, var(--tooltip-surface));
+  color: var(--tooltip-fg, var(--tooltip-text));
+  font: 600 var(--fs-sm)/1.45 var(--font-body);
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 14px var(--shadow-soft);
+  pointer-events: none;
+}
+.tooltip::after,
+[data-tip]::after,
+[data-clip]::after {
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  background: var(--tooltip-bg, var(--tooltip-surface));
+  border: 1px solid var(--outline);
+  pointer-events: none;
+  rotate: 45deg;
+  translate: -50% -50%;
+}
+.tooltip::after {
+  content: "";
+  position: absolute;
+  left: clamp(13px, calc(var(--arrow-x) - 1px), calc(100% - 13px));
+  top: 100%;
+  border-top: 0;
+  border-left: 0;
+}
+.tooltip--bottom::after {
+  top: 0;
+  rotate: 225deg;
+}
+.tooltip {
   top: 0;
   left: 0;
-  z-index: 1000;
-  max-width: min(260px, calc(100vw - 16px));
-  padding: 6px 10px;
-  border-radius: 6px;
-  background: var(--tooltip-bg);
-  color: var(--tooltip-fg);
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  line-height: 1.4;
-  box-shadow: 0 8px 24px var(--shadow-strong);
-  pointer-events: none;
   opacity: 0;
   visibility: hidden;
   transform: translateY(var(--tooltip-shift, 4px));
   /* Hiding: fade out and only then become hidden (leaves the accessibility tree). */
-  transition: opacity 0.12s ease-in, transform 0.12s ease-in, visibility 0s linear 0.12s;
+  transition:
+    opacity 0.12s ease-in,
+    transform 0.12s ease-in,
+    visibility 0s linear 0.12s;
 }
 .tooltip__hint {
   display: flex;
@@ -27,13 +60,14 @@
   margin-top: 6px;
   padding-top: 6px;
   border-top: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-  font-weight: 400;
+  font-weight: 500;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
 }
 .tooltip__bulb {
   flex: none;
   font-size: 1.15em;
   line-height: 1.2;
-  filter: drop-shadow(0 0 2px #ffc400) drop-shadow(0 0 5px rgba(255, 196, 0, 0.8));
 }
 .tooltip--top {
   --tooltip-shift: 4px;
@@ -45,7 +79,8 @@
   opacity: 1;
   visibility: visible;
   transform: none;
-  transition: opacity 0.12s ease-out var(--tooltip-delay, 0s),
+  transition:
+    opacity 0.12s ease-out var(--tooltip-delay, 0s),
     transform 0.12s ease-out var(--tooltip-delay, 0s),
     visibility 0s linear var(--tooltip-delay, 0s);
 }
@@ -59,6 +94,93 @@
 
 /* Help cursor only as a last resort: :where() has specificity 0, so any cursor the app sets
    (e.g. pointer on buttons) wins; buttons, links and fields always keep their own. */
-:where([data-tooltip]:not(button, a[href], input, select, textarea, [role="button"])) {
+:where(
+  [data-tooltip]:not(button, a[href], input, select, textarea, [role="button"])
+) {
   cursor: help;
+}
+
+/* Only overflowing labels have an active inline scroll timeline. */
+@property --truncated {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes detect-overflow {
+  from,
+  to {
+    --truncated: 1;
+  }
+}
+@supports (anchor-scope: --tip) and (position-area: block-start) {
+  [data-tip],
+  [data-clip] {
+    anchor-name: --tip;
+    anchor-scope: --tip, --bubble;
+  }
+  [data-clip] {
+    animation: detect-overflow linear both;
+    animation-timeline: scroll(self inline);
+  }
+  [data-tip]::before {
+    content: attr(data-tip) / "";
+  }
+  [data-tip]::after {
+    content: "";
+  }
+  @container style(--truncated: 1) {
+    [data-clip]::before {
+      content: attr(data-clip) / "";
+    }
+    [data-clip]::after {
+      content: "";
+    }
+  }
+  :is([data-tip], [data-clip])::before {
+    anchor-name: --bubble;
+    position-anchor: --tip;
+    position-area: block-start;
+    position-try-fallbacks: flip-block;
+    margin: 12px 8px;
+    justify-self: anchor-center;
+  }
+  /* Follow the actual bubble edge after a flip, keeping clear of its corners. */
+  :is([data-tip], [data-clip])::after {
+    position: fixed;
+    position-anchor: --tip;
+    z-index: 1000;
+    left: clamp(
+      calc(anchor(--bubble left) + 14px),
+      anchor(--tip center),
+      calc(anchor(--bubble right) - 14px)
+    );
+    --near: anchor(--bubble top);
+    --far: anchor(--bubble bottom);
+    --mid: anchor(--tip center);
+    --below: max(
+      0,
+      sign(abs(var(--far) - var(--mid)) - abs(var(--near) - var(--mid)))
+    );
+    top: calc(var(--far) + (var(--near) - var(--far)) * var(--below));
+  }
+  :is([data-tip], [data-clip])::before,
+  :is([data-tip], [data-clip])::after {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.12s,
+      visibility 0s 0.12s;
+  }
+  :is([data-tip]:focus-visible, [data-tip]:hover, [data-clip]:hover)::before,
+  :is([data-tip]:focus-visible, [data-tip]:hover, [data-clip]:hover)::after {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0.4s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is([data-tip], [data-clip])::before,
+    :is([data-tip], [data-clip])::after {
+      transition: none;
+    }
+  }
 }

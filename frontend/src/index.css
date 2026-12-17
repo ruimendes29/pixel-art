@@ -52,7 +52,9 @@
   --surface: #ffffff;
   --text: #1f3b3b;
   --text-strong: #3c3c3c;
-  --text-muted: #6f8a8a;
+  --text-muted: #516969;
+  --accent: #066e6c;
+  --radius: 0.65rem;
   --text-faint: #9bb0b0;
   --on-primary: #ffffff;
 
@@ -72,12 +74,12 @@
   --track-outline: #b9d3d3;
   --disabled-bg: #d3d3d3;
 
-  --tooltip-surface: #1f3b3b;
-  --tooltip-text: #ffffff;
+  --tooltip-surface: #fff;
+  --tooltip-text: var(--text);
 
   --canvas-bg: #ffffff;
-  --canvas-border: #000000;
-  --grid-line: #000000;
+  --canvas-border: #526c71;
+  --grid-line: #a0b7bc;
   /* higher than dark: at 0.3 on the white canvas the image washes out */
   --reference-opacity: 0.6;
   /* thin outline around drawings, so white pixels show on light backgrounds */
@@ -92,7 +94,8 @@
   --surface: #182727;
   --text: #dcebeb;
   --text-strong: #c4d4d4;
-  --text-muted: #93abab;
+  --text-muted: #abc2c2;
+  --accent: #5ddece;
   --text-faint: #6b8383;
   --on-primary: #0f1a1a;
 
@@ -112,8 +115,8 @@
   --track-outline: #3a5454;
   --disabled-bg: #2c3c3c;
 
-  --tooltip-surface: #dcebeb;
-  --tooltip-text: #0f1a1a;
+  --tooltip-surface: #263d3d;
+  --tooltip-text: var(--text);
 
   --canvas-bg: #1d2e2e;
   --canvas-border: #4d6a6a;
@@ -145,8 +148,8 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, "Courier New",
-    monospace;
+  font-family:
+    source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace;
 }
 
 a,

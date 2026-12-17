@@ -1,4 +1,8 @@
-import { faCircleNotch } from "@fortawesome/free-solid-svg-icons";
+import {
+  faCircleNotch,
+  faArrowRight,
+  faDownload,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import React, { Fragment, useEffect, useState } from "react";
 import { useSelector } from "react-redux";
@@ -25,13 +29,13 @@ const Home = () => {
           url: `${COMMON_URL}/users/name?key=${localStorage.getItem("token")}`,
           headers: { "Content-Type": "application/json" },
         });
-        
+
         setName(res.username);
       };
       getUserName();
-    } if (!logged)
-    {
-      setName('Guest');
+    }
+    if (!logged) {
+      setName("Guest");
     }
   }, [logged, sendHttpRequest]);
 
@@ -44,39 +48,41 @@ const Home = () => {
             <div className={classes.intro}>
               {!logged ? (
                 <Fragment>
-                  <h1 className={classes.title}>Draw pixel art in your browser</h1>
+                  <h1 className={classes.title}>
+                    Draw <span>pixel art</span>
+                    <br />
+                    in your browser.
+                  </h1>
                   <p className={classes.lead}>
-                    Free, with nothing to install. Paint on the grid to try it,
-                    then open the editor for a full drawing.
+                    Paint on the grid, or open the free editor to start your own
+                    drawing.
                   </p>
                   <div className={classes.btns}>
                     <Button
-                      onClick={() => dispatchRedux(userManagementActions.handleGuest())}
+                      onClick={() =>
+                        dispatchRedux(userManagementActions.handleGuest())
+                      }
                       className={classes.btn}
                       primary
                     >
-                      Enter as guest
+                      Enter as guest <FontAwesomeIcon icon={faArrowRight} />
                     </Button>
-                    <Link to="login">
-                      <Button className={classes.btn} secondary>
-                        Log in
-                      </Button>
-                    </Link>
-                    <Link to="register">
-                      <Button className={classes.btn} secondary>
-                        Create account
-                      </Button>
-                    </Link>
                   </div>
                   <p className={classes.note}>
-                    Guests can draw and download. Create an account to save your
-                    drawings and share them with the community.
+                    <FontAwesomeIcon icon={faDownload} /> Export PNG and SVG
+                    without an account.
                   </p>
                 </Fragment>
               ) : (
                 <Fragment>
                   <h1 className={classes.title}>
-                    Hi, {name || <FontAwesomeIcon className="fa-spin" icon={faCircleNotch} />}
+                    Hi,{" "}
+                    {name || (
+                      <FontAwesomeIcon
+                        className="fa-spin"
+                        icon={faCircleNotch}
+                      />
+                    )}
                   </h1>
                   <p className={classes.lead}>
                     Start a new drawing in Projects, or see what others have
@@ -84,12 +90,18 @@ const Home = () => {
                   </p>
                   <div className={classes.btns}>
                     <Link to="/projects/null">
-                      <Button className={classes.btn} primary>
+                      <Button
+                        className={classes.btn}
+                        primary
+                      >
                         Projects
                       </Button>
                     </Link>
                     <Link to="/community">
-                      <Button className={classes.btn} secondary>
+                      <Button
+                        className={classes.btn}
+                        secondary
+                      >
                         Community
                       </Button>
                     </Link>

@@ -25,3 +25,31 @@
   width: 6rem;
   accent-color: var(--primary-color);
 }
+@media (max-width: 53em) {
+  .group {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 26em) {
+  .group {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    justify-items: center;
+  }
+  .group > :first-child {
+    grid-column: 2;
+  }
+  .group > :nth-child(5) {
+    grid-column: 1;
+  }
+  .group > :last-child {
+    grid-column: span 3;
+  }
+  .size {
+    margin-left: 0;
+  }
+  .size > input {
+    width: clamp(4rem, 24vw, 6rem);
+  }
+}

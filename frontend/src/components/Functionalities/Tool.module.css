@@ -3,17 +3,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: none;
-  border-radius: 0.6rem;
+  border-radius: var(--radius);
   background-color: transparent;
-  color: var(--primary-color);
+  color: var(--accent);
   font-size: var(--fs-md);
   cursor: pointer;
-  opacity: 0.7;
-  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease;
+
+  transition:
+    opacity 0.15s ease,
+    background-color 0.15s ease;
 }
 
 .tool:hover,
@@ -25,31 +27,27 @@
 
 .tool:hover,
 .tool:focus-visible {
-  transform: scale(1.12);
+  background-color: var(--primary-tint-strong);
 }
 
 .tool:focus-visible {
-  outline: 2px solid var(--primary-color);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
 .tool[aria-pressed="true"] {
-  background-color: var(--primary-color);
+  background-color: var(--accent);
   color: var(--on-primary);
 }
 
 .tool:disabled {
   opacity: 0.35;
   cursor: not-allowed;
-  transform: none;
+  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .tool {
     transition: none;
-  }
-  .tool:hover,
-  .tool:focus-visible {
-    transform: none;
   }
 }

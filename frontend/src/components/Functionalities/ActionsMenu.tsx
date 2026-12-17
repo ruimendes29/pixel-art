@@ -25,24 +25,42 @@ const ActionsMenu = (props: {
   return (
     <Dropdown
       label="Project actions"
-      title="Project actions"
+      tip="Project actions"
       placement="top-end"
       triggerClassName={tool.tool}
-      trigger={<FontAwesomeIcon icon={props.saving ? faCircleNotch : faEllipsis} spin={props.saving} />}
+      trigger={
+        <FontAwesomeIcon
+          icon={props.saving ? faCircleNotch : faEllipsis}
+          spin={props.saving}
+        />
+      }
     >
       {isRegistered && (
-        <DropdownItem icon={faFloppyDisk} onSelect={props.onSave}>
+        <DropdownItem
+          icon={faFloppyDisk}
+          onSelect={props.onSave}
+        >
           Save
         </DropdownItem>
       )}
-      <DropdownItem icon={faDownload} onSelect={props.onDownload}>
+      <DropdownItem
+        icon={faDownload}
+        onSelect={props.onDownload}
+      >
         Download as PNG
       </DropdownItem>
-      <DropdownItem icon={faDownload} onSelect={props.onDownloadSvg}>
+      <DropdownItem
+        icon={faDownload}
+        onSelect={props.onDownloadSvg}
+      >
         Export as SVG
       </DropdownItem>
       {isRegistered && (
-        <DropdownItem icon={faShareNodes} disabled={props.shared} onSelect={props.onShare}>
+        <DropdownItem
+          icon={faShareNodes}
+          disabled={props.shared}
+          onSelect={props.onShare}
+        >
           {props.shared ? "Already shared" : "Share to community"}
         </DropdownItem>
       )}

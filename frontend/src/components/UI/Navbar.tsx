@@ -1,6 +1,6 @@
 import React from "react";
 import logo from "../../assets/images/logo.png";
-import { Link} from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useSelector } from "react-redux";
 import classes from "./Navbar.module.css";
 import LoggedNavBar from "./Navbar/LoggedNavBar";
@@ -13,7 +13,11 @@ const Navbar = (props: { tabs: string[] }) => {
       <ul className={`${classes["nav-items"]}`}>
         <li className={`${classes.logo}`}>
           <Link to="/home">
-            <img className={`${classes["logo-img"]}`} src={logo} alt="logo" />
+            <img
+              className={`${classes["logo-img"]}`}
+              src={logo}
+              alt="Pixel Art home"
+            />
           </Link>
         </li>
         {logged && <LoggedNavBar tabs={props.tabs} />}

@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   aspect-ratio: 1/1;
-  height: calc(var(--nav-height) - 0.1rem);
+  height: 44px;
   padding: 0;
   border: none;
   background-color: var(--primary-color);
@@ -14,7 +14,7 @@
 }
 
 .img-holder > img {
-  max-height: calc(var(--nav-height) - 0.5rem);
+  max-height: 38px;
   aspect-ratio: 1/1;
   border-radius: 50%;
 }

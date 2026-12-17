@@ -14,13 +14,12 @@ const createProject = async (
   projectName,
   projectDescription,
   canvasSize,
-  projectGroup
+  projectGroup,
 ) => {
   //token, author, name, description, group
   const user = await auth.verify(token);
   if (projectGroup) {
-    console.log(projectGroup);
-    const checkGroup = `SELECT * FROM Grupo WHERE owner=? and id=?`;
+    const checkGroup = `SELECT id FROM Grupo WHERE owner=? and id=?`;
     const groupRows = await sqlController.queryDataBase(checkGroup, [
       user.id,
       projectGroup,
@@ -40,72 +39,72 @@ const createProject = async (
   return inserted;
 };
 
-const getAuthor = async (id) => {
-  const sql = `SELECT author FROM Project WHERE id=?`;
-  const ownerRow = await sqlController.queryDataBase(sql, [id]);
-  return ownerRow[0].author;
+const { ValidationError } = require("../../resources/fields");
+const missing = () => new ValidationError("Project not found", "id", 404);
+
+const lockProject = async (query, id, author) => {
+  const [row] = await query(
+    "SELECT image FROM Project WHERE id=? AND author=? FOR UPDATE",
+    [id, author],
+  );
+  if (!row) throw missing();
+  return row;
 };
 
 const addImageToProject = async (token, image, projectId) => {
-  const checkUser = `Select author,image from Project where id=?`;
-  const project = (await sqlController.queryDataBase(checkUser, [projectId]))[0];
   const user = await auth.verify(token);
-  if (project.author !== user.id) {
-    throw new Error("Token does not match owner of the project");
-  }
-  if (project.image) {
-    // saving again replaces the stored canvas
-    const updateImage = `UPDATE Image SET data=?, mime=? WHERE id=?`;
-    return sqlController.queryDataBase(updateImage, [
-      image.buffer,
-      image.mimetype,
-      project.image,
+  return sqlController.transaction(async (query) => {
+    const project = await lockProject(query, projectId, user.id);
+    const data = [image.buffer, image.mimetype];
+    if (project.image)
+      return query("UPDATE Image SET data=?, mime=? WHERE id=?", [
+        ...data,
+        project.image,
+      ]);
+    const inserted = await query(
+      "INSERT INTO Image (data,mime) VALUES (?,?)",
+      data,
+    );
+    return query("UPDATE Project SET image=? WHERE id=?", [
+      inserted.insertId,
+      projectId,
     ]);
-  }
-  const addImage = `INSERT INTO Image (data,mime) VALUES (?,?)`;
-  const insertedImage = await sqlController.queryDataBase(addImage, [
-    image.buffer,
-    image.mimetype,
-  ]);
-  const sqlQuery = `UPDATE Project SET image=? where id=?`;
-  const ret = await sqlController.queryDataBase(sqlQuery, [
-    insertedImage.insertId,
-    projectId,
-  ]);
-  return ret;
+  });
 };
 
-const getImage = async (projectId) => {
-  const photoSQL = `select data,mime from Project join Image on Project.image=Image.id where Project.id=?;`;
-  const photo = await sqlController.queryDataBase(photoSQL, [projectId]);
-  return photo[0];
+const visibleRow = async (sql, id, token) => {
+  const viewer = token ? (await auth.verify(token)).id : null;
+  const [row] = await sqlController.queryDataBase(
+    sql + " WHERE p.id=? AND (p.shared=1 OR p.author=?)",
+    [id, viewer],
+  );
+  if (!row) throw missing();
+  return row;
 };
 
-const getCanvas = async (projectId) => {
-  const canvasSQL = `select name,size,shared from Project where id=?;`;
-  const canvas = await sqlController.queryDataBase(canvasSQL, [projectId]);
-  return canvas[0];
-};
+const getImage = (id, token) =>
+  visibleRow(
+    "SELECT i.data,i.mime FROM Project p JOIN Image i ON i.id=p.image",
+    id,
+    token,
+  );
+const getCanvas = (id, token) =>
+  visibleRow(
+    "SELECT p.name,p.size,p.shared,p.author,p.image IS NOT NULL AS hasImage FROM Project p",
+    id,
+    token,
+  );
 
 const getProjects = async (token, group) => {
-  let sqlQuery = `SELECT * FROM Project`;
-  const params = [];
-  if (token) {
-    const user = await auth.verify(token);
-    sqlQuery += ` WHERE author=?`;
-    params.push(user.id);
-
-    if (group) {
-      if (group === "null") {
-        sqlQuery += ` and grupo IS NULL`;
-      } else {
-        sqlQuery += ` and grupo=?`;
-        params.push(group);
-      }
-    }
+  const user = await auth.verify(token);
+  const params = [user.id];
+  let sql = "SELECT * FROM Project WHERE author=?";
+  if (group === "null") sql += " AND grupo IS NULL";
+  else if (group) {
+    sql += " AND grupo=?";
+    params.push(group);
   }
-  const projectsRows = await sqlController.queryDataBase(sqlQuery, params);
-  return projectsRows;
+  return sqlController.queryDataBase(sql, params);
 };
 
 // Shared projects that have every tag asked for (ignoring case) and whose name
@@ -134,27 +133,21 @@ const getShared = async (tagsQuery, searchQuery) => {
 
 const shareProject = async (token, projectId, rawTags, description) => {
   const user = await auth.verify(token);
-  const tags = await resolveTags(normalizeTags(rawTags ?? []));
-  let sql = `UPDATE Project SET shared=1,description=? WHERE id=? and author=?`;
-  const updated = await sqlController.queryDataBase(sql, [
-    description,
-    projectId,
-    user.id,
-  ]);
-  if (updated.affectedRows === 0)
-    throw new Error("The project does not exist or is not from the user!");
-  for (const tag of tags) {
-    const tagSql = `INSERT IGNORE INTO Tag (projectId,name) VALUES (?,?)`;
-    await sqlController.queryDataBase(tagSql, [projectId, tag]);
-  }
-  return updated;
-};
-
-const isShared = async (projectId) => {
-  const sql = `SELECT shared FROM Project WHERE id=?`;
-  const sharedRow = await sqlController.queryDataBase(sql, [projectId]);
-  console.log(sharedRow);
-  return sharedRow[0].shared;
+  const names = normalizeTags(rawTags ?? []);
+  return sqlController.transaction(async (query) => {
+    await lockProject(query, projectId, user.id);
+    const tags = await resolveTags(names, query);
+    const result = await query(
+      "UPDATE Project SET shared=1,description=? WHERE id=?",
+      [description, projectId],
+    );
+    if (tags.length)
+      await query(
+        "INSERT INTO Tag (projectId,name) VALUES ? ON DUPLICATE KEY UPDATE projectId=Tag.projectId",
+        [tags.map((tag) => [projectId, tag])],
+      );
+    return result;
+  });
 };
 
 module.exports = {
@@ -165,6 +158,4 @@ module.exports = {
   getProjects,
   getShared,
   shareProject,
-  isShared,
-  getAuthor,
 };

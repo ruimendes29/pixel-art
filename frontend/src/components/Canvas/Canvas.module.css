@@ -1,11 +1,10 @@
-.canvas-holder{
+.canvas-holder {
   display: flex;
   flex-direction: column;
   width: fit-content;
   align-items: flex-start;
   text-align: left;
 }
-
 
 /* Positioned box around the canvas so controls can sit on its edges */
 .frame {
@@ -15,15 +14,21 @@
 
 .canvas {
   border: 1px solid var(--canvas-border);
+  box-shadow: 0 4px 0 var(--primary-line);
   background-color: var(--canvas-bg);
   /* touch gestures on the canvas don't scroll or zoom the page */
   touch-action: none;
 }
 
-.name{
+.name {
   text-align: left;
+  font-weight: 700;
+  max-width: 65vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--fs-sm);
-  color: var(--primary-color);
+  color: var(--accent);
   margin-bottom: 0.5rem;
 }
 

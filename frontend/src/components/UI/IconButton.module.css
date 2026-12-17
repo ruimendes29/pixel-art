@@ -11,7 +11,7 @@
   padding: 0;
   padding: 0.5rem;
   aspect-ratio: 1/1;
-  color: var(--primary-color, black);
+  color: var(--accent);
   border: none;
   font-size: var(--fs-base);
   border-radius: 50%;

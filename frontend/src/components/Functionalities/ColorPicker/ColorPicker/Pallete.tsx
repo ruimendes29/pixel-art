@@ -15,6 +15,7 @@ const Pallete = (props: {
           <button
             key={index}
             disabled={!color}
+            data-tip={color || undefined}
             aria-label={color ? `Use colour ${color}` : "Empty palette slot"}
             onClick={() => props.onClickedColor(color)}
             style={{ backgroundColor: color || "var(--surface)" }}
@@ -24,7 +25,7 @@ const Pallete = (props: {
       })}
       <button
         aria-label="Save colour to palette"
-        title="Save colour to palette"
+        data-tip="Save colour to palette"
         onClick={() => props.onAddColor()}
         className={`${classes["color-holder"]} ${classes.add}`}
       >

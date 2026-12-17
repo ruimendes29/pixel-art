@@ -13,7 +13,7 @@
   top: 0;
   left: 0;
   background-color: var(--surface);
-  box-shadow: 0px 4px 20px var(--shadow-neutral);
+  border-bottom: 1px solid var(--primary-line);
   z-index: 3;
   height: fit-content;
   padding: 0.5rem 0;
@@ -23,7 +23,7 @@
   /* Same height logged in or not: the logged tabs and avatar are --nav-height
      tall, the Register/Login buttons are shorter */
   min-height: var(--nav-height);
-  width: 90%;
+  width: min(92%, 90rem);
   margin: 0 auto;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -37,7 +37,18 @@
 }
 
 .logo-img {
-  height: calc(var(--nav-height) - 1rem);
+  height: auto;
+  width: clamp(5rem, 12vw, 8rem);
+  display: block;
   cursor: pointer;
 }
-
+@media (max-width: 40em) {
+  .nav-items {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+@media (max-width: 22em) {
+  .logo-img {
+    width: 3.75rem;
+  }
+}

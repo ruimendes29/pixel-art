@@ -1,55 +1,82 @@
-/* Text on the left, practice grid on the right; stacked on phones */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 26rem);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 5vw;
   align-items: center;
-  gap: clamp(2rem, 6vw, 5rem);
-  width: min(90vw, 72rem);
-  margin: 0 auto;
-  padding: clamp(2rem, 8vh, 6rem) 0 3rem;
+  min-height: calc(100svh - 4.5rem - 1px);
+  padding: 3rem max(6vw, calc((100% - 72rem) / 2)) clamp(7rem, 14vh, 11rem);
+  background:
+    url("./hills.svg") center bottom / max(100%, 960px) clamp(6rem, 14vh, 11rem)
+      no-repeat,
+    linear-gradient(180deg, var(--primary-tint), transparent 75%);
 }
-
-.intro {
-  max-width: 34rem;
-}
-
-.title {
-  margin: 0 0 1.25rem;
+.title,
+.title span {
   font-family: var(--font-display);
-  font-size: var(--fs-display);
-  font-weight: 700;
-  line-height: 1.05;
-  color: var(--text);
+  font-size: clamp(2rem, 4.7vw, 4.35rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
 }
-
+.title span {
+  color: var(--accent);
+}
 .lead {
-  margin: 0 0 2rem;
-  font-size: var(--fs-md);
-  line-height: 1.6;
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
+  line-height: 1.65;
   color: var(--text-muted);
+  max-width: 26em;
+  margin: 1.4rem 0 1.8rem;
 }
-
 .btns {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 1rem;
 }
-
-/* .btns .btn beats Button's own full-width .btn */
 .btns .btn {
   width: auto;
-  padding: 0.7rem 1.5rem;
-  font-size: var(--fs-base);
-  font-weight: 600;
+  height: 3.5rem;
+  padding: 0 1.65rem;
+  font-size: var(--fs-md);
+  box-shadow: 0 4px 0 var(--primary-line);
 }
-
+.btn svg {
+  margin-left: 1rem;
+}
 .note {
-  margin: 1.5rem 0 0;
-  max-width: 30rem;
   font-size: var(--fs-sm);
+  margin-top: 1.4rem;
   color: var(--text-muted);
 }
-
+.note svg {
+  color: var(--accent);
+  margin-right: 0.35rem;
+}
+@media (max-width: 50em) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 1.25rem;
+    padding: 1.25rem 4vw 7rem;
+  }
+  .intro {
+    text-align: center;
+  }
+  .title,
+  .title span {
+    font-size: clamp(2rem, 9.5vw, 3.3rem);
+  }
+  .lead {
+    margin: 0.75rem auto 1rem;
+  }
+  .btns {
+    justify-content: center;
+  }
+  .note {
+    margin-top: 1rem;
+    font-size: 0.8rem;
+  }
+}
 /* Login and register forms */
 /* shrink-wrapped and centred, so the title lines up with the form's left edge */
 .form {
@@ -65,11 +92,4 @@
   font-size: var(--fs-xl);
   font-weight: 700;
   color: var(--text);
-}
-
-@media screen and (max-width: 50em) {
-  .hero {
-    grid-template-columns: 1fr;
-    justify-items: center;
-  }
 }

@@ -1,6 +1,11 @@
 import React, { Fragment } from "react";
-import {  useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import classes from "./SimpleNavBar.module.css";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import {
+  faUserPlus,
+  faRightToBracket,
+} from "@fortawesome/free-solid-svg-icons";
 import Button from "../Button";
 import ThemeSwitcher from "../ThemeSwitcher";
 
@@ -17,7 +22,8 @@ const SimpleNavBar = () => {
           className={`${classes.btn}`}
           secondary
         >
-          Create account
+          <FontAwesomeIcon icon={faUserPlus} />
+          <span>Create account</span>
         </Button>
         <Button
           onClick={() => {
@@ -26,7 +32,8 @@ const SimpleNavBar = () => {
           className={`${classes.btn}`}
           primary
         >
-          Log in
+          <FontAwesomeIcon icon={faRightToBracket} />
+          <span>Log in</span>
         </Button>
       </li>
     </Fragment>

@@ -1,12 +1,29 @@
 const { connection } = require("../global");
+const pool = connection.promise();
 
-// Always pass user input through `params` (the ? placeholders in `sql`),
-// never by building the SQL string, so it can't be used for SQL injection.
-module.exports.queryDataBase = async (sql, params = []) => {
-  return new Promise((resolve, reject) => {
-    connection.query(sql, params, (err, result) => {
-      if (err) return reject(err);
-      resolve(result);
-    });
-  });
+// Keep query() array expansion for IN (?) and bulk VALUES ?.
+const queryWith =
+  (client) =>
+  async (sql, params = []) =>
+    (await client.query(sql, params))[0];
+
+module.exports.queryDataBase = queryWith(pool);
+
+module.exports.transaction = async (work) => {
+  const client = await pool.getConnection();
+  try {
+    await client.beginTransaction();
+    const result = await work(queryWith(client));
+    await client.commit();
+    return result;
+  } catch (error) {
+    try {
+      await client.rollback();
+    } catch {
+      client.destroy();
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
 };

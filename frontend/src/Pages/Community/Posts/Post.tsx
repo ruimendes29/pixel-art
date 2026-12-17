@@ -113,9 +113,18 @@ const Post = (props: {
         className={card.card}
       >
         <span className={card.thumb}>
-          <img className={card.drawing} src={postImage} alt="" />
+          <img
+            className={card.drawing}
+            src={postImage}
+            alt=""
+          />
         </span>
-        <span className={card.name}>{props.postName}</span>
+        <span
+          className={card.name}
+          data-clip={props.postName}
+        >
+          {props.postName}
+        </span>
       </button>
       {showPost &&
         ReactDOM.createPortal(
@@ -146,7 +155,10 @@ const Post = (props: {
             <div className={`${classes.right}`}>
               <div className={`${classes.author}`}>
                 <div className={`${classes["author-img"]}`}>
-                  <img src={userInfo.image} alt={userInfo.name} />
+                  <img
+                    src={userInfo.image}
+                    alt={userInfo.name}
+                  />
                 </div>
               </div>
               <div className={`${classes["author-name"]}`}>{userInfo.name}</div>

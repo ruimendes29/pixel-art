@@ -26,44 +26,51 @@ router.post("/share-project", async (req, res) => {
       token,
       projectId,
       tags,
-      description
+      description,
     );
-    console.log(s);
 
     res.status(200).jsonp({ s });
   } catch (error) {
     //fs.unlinkSync(req.file.path);
     console.error(error);
-    res.status(error.status || 401).jsonp({ error: error.message, field: error.field });
+    res
+      .status(error.status || 401)
+      .jsonp({ error: error.message, field: error.field });
   }
 });
 
 router.post("/add-project", async (req, res) => {
   try {
-    console.log(req.body);
     const { token } = req.body;
-    const { projectName: name, canvasSize: size, description } = assertFields({
+    const {
+      projectName: name,
+      canvasSize: size,
+      description,
+    } = assertFields({
       projectName: req.body.name,
       canvasSize: req.body.size,
       description: req.body.description,
     });
     // no group means the project is not in one
-    const group = req.body.group ? assertFields({ id: req.body.group }).id : null;
+    const group = req.body.group
+      ? assertFields({ id: req.body.group }).id
+      : null;
 
     const s = await controller.createProject(
       token,
       name,
       description,
       size,
-      group
+      group,
     );
-    console.log(s);
     res.status(200).jsonp({ id: s.insertId });
   } catch (error) {
     //fs.unlinkSync(req.file.path);
     console.error(error);
 
-    res.status(error.status || 401).jsonp({ error: error.message, field: error.field });
+    res
+      .status(error.status || 401)
+      .jsonp({ error: error.message, field: error.field });
   }
 });
 
@@ -71,18 +78,21 @@ router.post("/add-image", upload.single("image"), async (req, res) => {
   try {
     const { id: projectId } = assertFields({ id: req.body.projectId });
     if (!req.file) throw new ValidationError("No image was sent");
-    if (!req.file.mimetype.startsWith("image/")) throw new ValidationError("The file must be an image");
+    if (!req.file.mimetype.startsWith("image/"))
+      throw new ValidationError("The file must be an image");
     await controller.addImageToProject(
       req.headers.authorization,
       req.file,
-      projectId
+      projectId,
     );
     res.status(200).jsonp({});
   } catch (error) {
     //fs.unlinkSync(req.file.path);
     console.error(error);
 
-    res.status(error.status || 401).jsonp({ error: error.message, field: error.field });
+    res
+      .status(error.status || 401)
+      .jsonp({ error: error.message, field: error.field });
   }
 });
 
@@ -90,57 +100,76 @@ router.post("/add-image", upload.single("image"), async (req, res) => {
 
 router.get("/project-owner/:id", async (req, res) => {
   try {
-    const id = req.params.id;
-    const author = await controller.getAuthor(id);
-    res.status(200).jsonp({ author });
+    const { id } = assertFields({ id: req.params.id });
+    const { author, hasImage } = await controller.getCanvas(
+      id,
+      req.headers.authorization,
+    );
+    res.status(200).jsonp({ author, hasImage });
   } catch (error) {
     console.error(error);
-    res.status(error.status || 401).jsonp({ error: error.message, field: error.field });
+    res
+      .status(error.status || 401)
+      .jsonp({ error: error.message, field: error.field });
   }
 });
 
 router.get("/project-image/:id", async (req, res) => {
   try {
-    const id = req.params.id;
-    const image = await controller.getImage(id);
+    const { id } = assertFields({ id: req.params.id });
+    const image = await controller.getImage(id, req.headers.authorization);
     res.type(image.mime).send(image.data);
   } catch (error) {
     console.error(error);
-    res.status(error.status || 401).jsonp({ error: error.message, field: error.field });
+    res
+      .status(error.status || 401)
+      .jsonp({ error: error.message, field: error.field });
   }
 });
 
 router.get("/project-canvas/:id", async (req, res) => {
   try {
-    const id = req.params.id;
-    const canvas = await controller.getCanvas(id);
+    const { id } = assertFields({ id: req.params.id });
+    const canvas = await controller.getCanvas(id, req.headers.authorization);
     res.status(200).jsonp({ ...canvas });
   } catch (error) {
     console.error(error);
-    res.status(error.status || 401).jsonp({ error: error.message, field: error.field });
+    res
+      .status(error.status || 401)
+      .jsonp({ error: error.message, field: error.field });
   }
 });
 
 router.get("/projects", async (req, res) => {
   try {
-    const token = req.query.key;
-    const group = req.query.group;
+    const token = req.headers.authorization || req.query.key;
+    const group =
+      req.query.group && req.query.group !== "null"
+        ? assertFields({ id: req.query.group }).id
+        : req.query.group;
     const projects = await controller.getProjects(token, group);
     res.status(200).jsonp(projects);
   } catch (error) {
     console.error(error);
-    res.status(error.status || 401).jsonp({ error: error.message, field: error.field });
+    res
+      .status(error.status || 401)
+      .jsonp({ error: error.message, field: error.field });
   }
 });
 
 router.get("/is-shared/:id", async (req, res) => {
   try {
-    const id = req.params.id;
-    const isShared = await controller.isShared(id);
+    const { id } = assertFields({ id: req.params.id });
+    const { shared: isShared } = await controller.getCanvas(
+      id,
+      req.headers.authorization,
+    );
     res.status(200).jsonp({ shared: isShared });
   } catch (error) {
     console.error(error);
-    res.status(error.status || 401).jsonp({ error: error.message, field: error.field });
+    res
+      .status(error.status || 401)
+      .jsonp({ error: error.message, field: error.field });
   }
 });
 
@@ -151,7 +180,9 @@ router.get("/shared-projects", async (req, res) => {
     res.status(200).jsonp(projects);
   } catch (error) {
     console.error(error);
-    res.status(error.status || 401).jsonp({ error: error.message, field: error.field });
+    res
+      .status(error.status || 401)
+      .jsonp({ error: error.message, field: error.field });
   }
 });
 

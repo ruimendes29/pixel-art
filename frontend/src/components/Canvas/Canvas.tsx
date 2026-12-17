@@ -29,7 +29,7 @@ const reducer = (
     startCol: number;
     startRow: number;
   },
-  action: any
+  action: any,
 ) => {
   switch (action.type) {
     case "FROM_MEMORY":
@@ -43,8 +43,8 @@ const reducer = (
         (action.direction < 0
           ? velocity * state.zoom
           : state.zoom > 1
-          ? -velocity * state.zoom
-          : 1 - state.zoom);
+            ? -velocity * state.zoom
+            : 1 - state.zoom);
       // center around the zoomed square
       const col = action.column + 0.5;
       const row = action.row + 0.5;
@@ -79,7 +79,6 @@ let canvasWindowSize = adjustcanvasWindowSize();
 let lastPointSaved = { x: 0, y: 0 };
 let moved = { x: 0, y: 0 };
 let scrolled = 0;
-
 
 const Canvas = React.forwardRef((props: any, ref: any) => {
   //from redux
@@ -120,13 +119,13 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
   useEffect(
     () =>
       onThemeChange(() =>
-        dispatch({ type: "RESIZE", newSize: canvasWindowSize / canvasSize })
+        dispatch({ type: "RESIZE", newSize: canvasWindowSize / canvasSize }),
       ),
-    [canvasSize]
+    [canvasSize],
   );
   const [canvasInfo, dispatch] = useReducer(
     reducer,
-    getInitialCanvas(canvasWindowSize)
+    getInitialCanvas(canvasWindowSize),
   );
 
   useEffect(() => {
@@ -145,7 +144,7 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
           canvasInfo.startCol * canvasInfo.zoom * canvasInfo.squareSize,
           canvasInfo.startRow * canvasInfo.zoom * canvasInfo.squareSize,
           ctx.canvas.width * canvasInfo.zoom,
-          ctx.canvas.height * canvasInfo.zoom
+          ctx.canvas.height * canvasInfo.zoom,
         );
         ctx.globalAlpha = 1.0;
         drawGrid(canvasInfo, ctx);
@@ -154,7 +153,7 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
       if (backgroundImage.complete) draw();
       else backgroundImage.onload = draw;
     },
-    [background, canvasInfo]
+    [background, canvasInfo],
   );
 
   console.log(background);
@@ -201,7 +200,7 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
   const dispatchPanned = (
     e: any,
     velocity: { x: number; y: number },
-    set?: string
+    set?: string,
   ) => {
     if (!set) {
       moved.x += velocity.x;
@@ -237,7 +236,7 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
             x: -(canvasSize - colsInScreen),
             y: 0,
           },
-          "x"
+          "x",
         );
       }
     }
@@ -262,7 +261,7 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
             y: -(canvasSize - rowsInScreen),
             x: 0,
           },
-          "y"
+          "y",
         );
       }
     }
@@ -327,7 +326,7 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
             canvasInfo.startCol,
             canvasInfo.startRow,
             canvasInfo.squareSize * canvasInfo.zoom,
-            canvas.getContext("2d")!
+            canvas.getContext("2d")!,
           );
           break;
         case Brushes.eye:
@@ -337,7 +336,7 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
               y,
               canvasInfo.startCol,
               canvasInfo.startRow,
-              canvasInfo.squareSize * canvasInfo.zoom
+              canvasInfo.squareSize * canvasInfo.zoom,
             )
           ) {
           } else if (background) {
@@ -355,7 +354,7 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
             canvasInfo.startCol,
             canvasInfo.startRow,
             canvasInfo.squareSize * canvasInfo.zoom,
-            canvas.getContext("2d")!
+            canvas.getContext("2d")!,
           );
           break;
         case Brushes.normal:
@@ -365,7 +364,7 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
             canvasInfo.startCol,
             canvasInfo.startRow,
             canvasInfo.squareSize * canvasInfo.zoom,
-            canvas.getContext("2d")!
+            canvas.getContext("2d")!,
           );
           break;
         case Brushes.zoomin:
@@ -390,48 +389,52 @@ const Canvas = React.forwardRef((props: any, ref: any) => {
   };
 
   const panReady = spacePressed || isPanning;
-  const panningNow =
-    mousePressed === 1 || (mousePressed === 0 && panReady);
+  const panningNow = mousePressed === 1 || (mousePressed === 0 && panReady);
   const cursorClass = panningNow
     ? classes.panning
     : panReady
-    ? classes["pan-ready"]
-    : "";
+      ? classes["pan-ready"]
+      : "";
 
   return (
     <div className={`${classes["canvas-holder"]}`}>
-      <div className={`${classes.name}`}>{canvasName}</div>
+      <div
+        className={`${classes.name}`}
+        data-clip={canvasName}
+      >
+        {canvasName}
+      </div>
       <div className={classes.frame}>
-      <canvas
-        onMouseLeave={() => {
-          setMousePressed(undefined);
-        }}
-        onMouseDown={handleMousePressed}
-        onMouseUp={setMousePressed.bind(null, undefined)}
-        onMouseMoveCapture={handleMouseMoved}
-        onWheelCapture={(e) => {
-          scrolled += e.deltaY;
-          if (Math.abs(scrolled) > 10) {
-            const canvas: HTMLCanvasElement = ref.current!;
-            const { col, row } = getPositionOnCanvas(canvas, e, canvasInfo);
-            dispatch({
-              type: "ZOOMED",
-              direction: e.deltaY,
-              column: col,
-              row: row,
-            });
-            scrolled = 0;
-          }
-        }}
-        ref={ref}
-        className={`${classes.canvas} ${cursorClass}`}
-        id="myCanvas"
-        aria-label="Drawing canvas"
-        width={canvasWindowSize}
-        height={canvasWindowSize}
-      />
-      {/* Controls anchored to the canvas edges, e.g. the reference image button */}
-      {props.children}
+        <canvas
+          onMouseLeave={() => {
+            setMousePressed(undefined);
+          }}
+          onMouseDown={handleMousePressed}
+          onMouseUp={setMousePressed.bind(null, undefined)}
+          onMouseMoveCapture={handleMouseMoved}
+          onWheelCapture={(e) => {
+            scrolled += e.deltaY;
+            if (Math.abs(scrolled) > 10) {
+              const canvas: HTMLCanvasElement = ref.current!;
+              const { col, row } = getPositionOnCanvas(canvas, e, canvasInfo);
+              dispatch({
+                type: "ZOOMED",
+                direction: e.deltaY,
+                column: col,
+                row: row,
+              });
+              scrolled = 0;
+            }
+          }}
+          ref={ref}
+          className={`${classes.canvas} ${cursorClass}`}
+          id="myCanvas"
+          aria-label="Drawing canvas"
+          width={canvasWindowSize}
+          height={canvasWindowSize}
+        />
+        {/* Controls anchored to the canvas edges, e.g. the reference image button */}
+        {props.children}
       </div>
     </div>
   );

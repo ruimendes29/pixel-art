@@ -1,43 +1,42 @@
 .btn {
-    border: none;
-    font-size: var(--fs-base);
-    width: 100%;
-    border-radius: 0.4rem;
-    text-align: center;
-    cursor: pointer;
-    padding: 0.5rem 0;
-    transition: all 0.2s ease-in-out;
-    box-sizing: border-box;
+  border: none;
+  font-size: var(--fs-base);
+  width: 100%;
+  border-radius: var(--radius);
+  text-align: center;
+  cursor: pointer;
+  padding: 0.5rem 0;
+  font-weight: 700;
+  transition: filter 0.2s ease-in-out;
+  box-sizing: border-box;
 }
 
-.btn:hover{
-    filter: brightness(90%);
+.btn:hover {
+  filter: brightness(90%);
 }
 
 .primary {
-    background-color: var(--primary-color);
-    color: var(--on-primary);
+  background-color: var(--accent);
+  color: var(--on-primary);
 }
 
 .secondary {
-    background-color: var(--surface);
-    color: var(--primary-color);
-    outline-offset: -2px;
-    outline: 2px solid var(--primary-color);
+  background-color: var(--surface);
+  color: var(--accent);
+  outline-offset: -2px;
+  outline: 1px solid var(--accent);
 }
 
-.disabled{
-    background-color: var(--disabled-bg);
-    outline-offset: -2px;
-    outline: 2px solid var(--text-strong);
-    color: var(--text-strong);
-    cursor:not-allowed;
+.disabled {
+  background-color: var(--disabled-bg);
+  outline-offset: -2px;
+  outline: 1px solid var(--text-strong);
+  color: var(--text-strong);
+  cursor: not-allowed;
 }
 
-@media screen and (max-width:40em) {
-    .btn{
-        font-size: var(--fs-sm)!important;
-    }
-    
+@media screen and (max-width: 40em) {
+  .btn {
+    font-size: var(--fs-sm) !important;
+  }
 }
-

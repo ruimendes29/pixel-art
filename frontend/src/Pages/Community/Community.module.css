@@ -13,6 +13,7 @@
 }
 
 .search-header {
+  --field-height: 3rem;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -24,6 +25,10 @@
   flex: 0 1 22rem;
 }
 
+.filters :global(.dd__select) {
+  height: var(--field-height);
+  border-radius: var(--radius);
+}
 /* Selected tags and the filter button, always pushed to the right */
 .filters {
   display: flex;
